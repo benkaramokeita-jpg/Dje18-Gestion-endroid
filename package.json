@@ -1,0 +1,19 @@
+{
+  "name": "dje18-gestion-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application Android DJE18 GESTION",
+  "scripts": {
+    "build": "echo Web assets are in www",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}

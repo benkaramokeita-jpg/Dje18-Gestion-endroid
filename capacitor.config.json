@@ -1,0 +1,8 @@
+{
+  "appId": "gn.dje18.gestion",
+  "appName": "DJE18 GESTION",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

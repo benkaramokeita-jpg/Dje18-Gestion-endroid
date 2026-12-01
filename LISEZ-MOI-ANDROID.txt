@@ -1,0 +1,40 @@
+# DJE18 GESTION — préparation Android
+
+Ce dossier contient les fichiers web de la version DJE18 GESTION avec apports du propriétaire, intégrés dans un projet Capacitor destiné à produire une application Android.
+
+## Important
+Ce ZIP est le **projet source Android**, pas encore un fichier APK installable. La compilation APK nécessite Android Studio, le SDK Android et une connexion Internet pour télécharger les dépendances. Aucun compte ni aucune donnée Supabase n'a été modifié pendant cette préparation.
+
+L'application continue d'utiliser Supabase pour la connexion et la synchronisation. Une connexion Internet est nécessaire pour ces fonctions cloud. Les données locales IndexedDB restent liées au stockage de l'application sur chaque appareil.
+
+## Générer l'application Android (sur un ordinateur)
+1. Installer Node.js 20 ou supérieur et Android Studio (avec Android SDK).
+2. Décompresser ce dossier.
+3. Ouvrir un terminal dans le dossier `DJE18_GESTION_Android`.
+4. Exécuter :
+   ```bash
+   npm install
+   npx cap add android
+   npx cap sync android
+   npx cap open android
+   ```
+5. Dans Android Studio, attendre la fin de la synchronisation Gradle.
+6. Choisir **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
+7. Android Studio affiche le chemin du fichier APK généré (généralement `android/app/build/outputs/apk/debug/app-debug.apk`).
+
+## Identité de l'application
+- Nom : DJE18 GESTION
+- Identifiant Android : `gn.dje18.gestion`
+- Icône : à personnaliser/convertir en icônes Android adaptatives dans Android Studio avant publication.
+
+## Avant installation
+Tester la connexion Supabase et les opérations (vente, dépense, apport, achat, stock) sur l'APK de test. Ne pas désinstaller l'ancienne application web ni effacer ses données avant d'avoir vérifié la synchronisation cloud et une sauvegarde JSON.
+
+## Compilation sans ordinateur (avec GitHub depuis le téléphone)
+Le dossier `.github/workflows/android.yml` permet une compilation dans GitHub Actions.
+1. Créer un compte GitHub si nécessaire, puis un nouveau dépôt (repository) vide.
+2. Depuis Chrome sur le téléphone, ouvrir le dépôt et téléverser le contenu décompressé du ZIP (y compris le dossier caché `.github`).
+3. Ouvrir l'onglet Actions, sélectionner « Construire DJE18 GESTION Android », puis « Run workflow ».
+4. Attendre la fin du travail. Dans le résultat, télécharger l'artefact `DJE18-GESTION-APK`.
+5. Ouvrir le ZIP téléchargé et installer `app-debug.apk`.
+Note : l'APK debug est destiné aux tests. Garder l'application web actuelle et sauvegarder les données avant tout changement.
