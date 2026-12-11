@@ -1,1 +1,59 @@
 name: Construire DJE18 GESTION Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - principal
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Extraire le projet
+        run: |
+          unzip -oq DJE18_GESTION_RECONSTRUIT.zip -d /tmp/dje18
+          cp -a /tmp/dje18/dje18_recovery/. .
+
+      - name: Installer les dependances
+        run: npm install
+
+      - name: Verifier le projet
+        run: |
+          npm run build
+          test -f www/index.html
+          test -f www/app.js
+
+      - name: Ajouter Android
+        run: npx cap add android
+
+      - name: Synchroniser Android
+        run: npx cap sync android
+
+      - name: Compiler APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Publier APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DJE18-GESTION-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
