@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - principal
+      - main
 
 jobs:
   build:
@@ -29,6 +29,33 @@ jobs:
         run: |
           unzip -oq DJE18_GESTION_RECONSTRUIT.zip -d /tmp/dje18
           cp -a /tmp/dje18/dje18_recovery/. .
+
+      - name: Corriger la connexion Supabase
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("www/app.js")
+          s = p.read_text()
+
+          s, n1 = re.subn(
+              r"SUPABASE_URL\s*=\s*['\"][^'\"]+['\"]",
+              "SUPABASE_URL='https://hbzshyglgtsoypduziwv.supabase.co'",
+              s, count=1
+          )
+          s, n2 = re.subn(
+              r"SUPABASE_KEY\s*=\s*['\"][^'\"]+['\"]",
+              "SUPABASE_KEY='sb_publishable_RY2hQ77dibBadEWojPcEyw_QFdSXk7V'",
+              s, count=1
+          )
+
+          if n1 != 1 or n2 != 1:
+              raise SystemExit("Configuration Supabase introuvable")
+
+          p.write_text(s)
+          print("Configuration Supabase mise a jour.")
+          PY
 
       - name: Installer les dependances
         run: npm install
