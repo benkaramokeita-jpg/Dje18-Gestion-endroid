@@ -1,35 +1,3 @@
-name: Construire DJE18 GESTION Android
-
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Recuperer le depot
-        uses: actions/checkout@v4
-
-      - name: Installer Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Installer Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Extraire le projet
-        run: |
-          unzip -oq DJE18_GESTION_RECONSTRUIT.zip -d /tmp/dje18
-          cp -a /tmp/dje18/dje18_recovery/. .
-
       - name: Corriger la connexion Supabase
         run: |
           python3 - <<'PY'
@@ -41,12 +9,12 @@ jobs:
 
           s, n1 = re.subn(
               r"SUPABASE_URL\s*=\s*['\"][^'\"]+['\"]",
-              "SUPABASE_URL='https://hbzshyglgtsoypduziwv.supabase.co'",
+              "SUPABASE_URL='https://zgmzfzkbkpomrjzofwny.supabase.co'",
               s, count=1
           )
           s, n2 = re.subn(
               r"SUPABASE_KEY\s*=\s*['\"][^'\"]+['\"]",
-              "SUPABASE_KEY='sb_publishable_RY2hQ77dibBadEWojPcEyw_QFdSXk7V'",
+              "SUPABASE_KEY='sb_publishable_mMlF_Fw6Sm8a3ji7us6_MQ_vcX-IT1Y'",
               s, count=1
           )
 
@@ -56,31 +24,3 @@ jobs:
           p.write_text(s)
           print("Configuration Supabase mise a jour.")
           PY
-
-      - name: Installer les dependances
-        run: npm install
-
-      - name: Verifier le projet
-        run: |
-          npm run build
-          test -f www/index.html
-          test -f www/app.js
-
-      - name: Ajouter Android
-        run: npx cap add android
-
-      - name: Synchroniser Android
-        run: npx cap sync android
-
-      - name: Compiler APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Publier APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: DJE18-GESTION-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
