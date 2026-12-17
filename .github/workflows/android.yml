@@ -47,7 +47,7 @@ jobs:
           )
           s, n2 = re.subn(
               r"SUPABASE_KEY\s*=\s*['\"][^'\"]+['\"]",
-              "SUPABASE_KEY='sb_publishable_mMlF_Fw6Sm8a3ji7us6_MQ_vc-IT1Y'",
+              "SUPABASE_KEY='sb_publishable_mMlF_Fw6Sm8a3ji7us6_MQ_vcX-IT1Y'",
               s, count=1
           )
 
