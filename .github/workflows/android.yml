@@ -1,3 +1,4 @@
+
 name: Construire DJE18 GESTION Android
 
 on:
@@ -46,7 +47,7 @@ jobs:
           )
           s, n2 = re.subn(
               r"SUPABASE_KEY\s*=\s*['\"][^'\"]+['\"]",
-              "SUPABASE_KEY='sb_publishable_mMlF_Fw6Sm8a3ji7us6_MQ_vcX-IT1Y'",
+              "SUPABASE_KEY='sb_publishable_mMlF_Fw6Sm8a3ji7us6_MQ_vc-IT1Y'",
               s, count=1
           )
 
@@ -56,6 +57,7 @@ jobs:
           p.write_text(s)
           print("Configuration Supabase mise a jour.")
           PY
+
       - name: Activer la gestion multi-entreprises
         run: |
           python3 - <<'PY'
@@ -70,11 +72,11 @@ jobs:
               raise SystemExit("Déclaration utilisateur introuvable")
           s = s.replace(old, "let currentUser=null,activeCompany=null,realtimeChannel=null,syncing=false;")
 
-          pattern = r"function load\(\)\{.*?\}function saveLocal\(\)\{.*?\}async function save\(\{"
+          pattern = r"function load\(\)\{.*?\}function saveLocal\(\)\{.*?\}async function save\(\)\{"
           replacement = "function companyStorageKey(){if(!activeCompany)throw new Error('Entreprise non sélectionnée');return 'company:'+activeCompany.id}function load(){return new Promise((ok,no)=>{const r=db.transaction('state').objectStore('state').get(companyStorageKey());r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error)})}function saveLocal(){return new Promise((ok,no)=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').put(data,companyStorageKey());tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})}async function save(){"
           s, n = re.subn(pattern, replacement, s, count=1, flags=re.S)
           if n != 1:
-              raise SystemExit("pattern = r"function load\(\)\{.*?\}function saveLocal\(\)\{.*?\}async function save\(\{"")
+              raise SystemExit("Stockage local introuvable")
 
           pattern = r"async function syncCloud\(\).*?(?=const money=)"
           replacement = """async function syncCloud(){if(!currentUser||!activeCompany||syncing)return;syncing=true;try{const {error}=await sb.from('dje18_company_state').upsert({company_id:activeCompany.id,state:data,updated_at:new Date().toISOString()},{onConflict:'company_id'});if(error)throw error;setSyncLabel('Synchronisé avec le cloud')}finally{syncing=false}}
@@ -95,6 +97,7 @@ jobs:
           print("Gestion multi-entreprises activée.")
           PY
           node --check www/app.js
+
       - name: Installer les dependances
         run: npm install
 
@@ -122,4 +125,3 @@ jobs:
           name: DJE18-GESTION-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          
