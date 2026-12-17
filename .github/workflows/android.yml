@@ -56,7 +56,45 @@ jobs:
           p.write_text(s)
           print("Configuration Supabase mise a jour.")
           PY
+      - name: Activer la gestion multi-entreprises
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
+          p = Path("www/app.js")
+          s = p.read_text()
+
+          old = "let currentUser=null,realtimeChannel=null,syncing=false;"
+          if s.count(old) != 1:
+              raise SystemExit("Déclaration utilisateur introuvable")
+          s = s.replace(old, "let currentUser=null,activeCompany=null,realtimeChannel=null,syncing=false;")
+
+          pattern = r"function load\(\)\{.*?\}function saveLocal\(\)\{.*?\}async function save\(\{"
+          replacement = "function companyStorageKey(){if(!activeCompany)throw new Error('Entreprise non sélectionnée');return 'company:'+activeCompany.id}function load(){return new Promise((ok,no)=>{const r=db.transaction('state').objectStore('state').get(companyStorageKey());r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error)})}function saveLocal(){return new Promise((ok,no)=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').put(data,companyStorageKey());tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})}async function save(){"
+          s, n = re.subn(pattern, replacement, s, count=1, flags=re.S)
+          if n != 1:
+              raise SystemExit("pattern = r"function load\(\)\{.*?\}function saveLocal\(\)\{.*?\}async function save\(\{"")
+
+          pattern = r"async function syncCloud\(\).*?(?=const money=)"
+          replacement = """async function syncCloud(){if(!currentUser||!activeCompany||syncing)return;syncing=true;try{const {error}=await sb.from('dje18_company_state').upsert({company_id:activeCompany.id,state:data,updated_at:new Date().toISOString()},{onConflict:'company_id'});if(error)throw error;setSyncLabel('Synchronisé avec le cloud')}finally{syncing=false}}
+          function setSyncLabel(label){const el=document.querySelector('.topright .pill');if(el)el.innerHTML='<i class="dot"></i> '+esc(label)}
+          async function loadCloud(){const {data:membership,error:memberError}=await sb.from('dje18_company_memberships').select('company_id,role').eq('user_id',currentUser.id).maybeSingle();if(memberError)throw memberError;if(!membership?.company_id)throw new Error('Aucune entreprise associée à ce compte');const {data:company,error:companyError}=await sb.from('dje18_companies').select('id,name,legal_name,status').eq('id',membership.company_id).eq('status','active').maybeSingle();if(companyError)throw companyError;if(!company)throw new Error('Entreprise inactive ou introuvable');activeCompany=company;data=await load();const {data:row,error}=await sb.from('dje18_company_state').select('state').eq('company_id',activeCompany.id).maybeSingle();if(error)throw error;if(row?.state){data=row.state;if(!data.ownerContributions)data.ownerContributions=[];await saveLocal()}else{if(!data)data=structuredClone(seed);if(!data.ownerContributions)data.ownerContributions=[];await saveLocal();await syncCloud()}}
+          function subscribeCloud(){if(realtimeChannel)sb.removeChannel(realtimeChannel);if(!activeCompany)return;realtimeChannel=sb.channel('dje18-company-state-'+activeCompany.id).on('postgres_changes',{event:'*',schema:'public',table:'dje18_company_state',filter:'company_id=eq.'+activeCompany.id},async payload=>{if(syncing||!payload.new?.state)return;data=payload.new.state;if(!data.ownerContributions)data.ownerContributions=[];await saveLocal();if(document.querySelector('.shell'))render();setSyncLabel('Mis à jour depuis un autre appareil')}).subscribe()}
+          """
+          s, n = re.subn(pattern, replacement, s, count=1, flags=re.S)
+          if n != 1:
+              raise SystemExit("Fonctions cloud introuvables")
+
+          old = "db=await openDB();data=await load();if(!data)data=structuredClone(seed);if(!data.ownerContributions)data.ownerContributions=[];await loadCloud();"
+          if s.count(old) != 1:
+              raise SystemExit("Initialisation introuvable")
+          s = s.replace(old, "db=await openDB();await loadCloud();")
+
+          p.write_text(s)
+          print("Gestion multi-entreprises activée.")
+          PY
+          node --check www/app.js
       - name: Installer les dependances
         run: npm install
 
@@ -84,3 +122,4 @@ jobs:
           name: DJE18-GESTION-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          
